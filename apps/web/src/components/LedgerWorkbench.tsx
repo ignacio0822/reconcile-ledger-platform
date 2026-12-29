@@ -134,7 +134,7 @@ export function LedgerWorkbench({
           fetch(`${apiUrl}/batches`, { cache: "no-store" }),
           fetch(`${apiUrl}/ledger-entries`, { cache: "no-store" }),
           fetch(`${apiUrl}/reconciliation-matches`, { cache: "no-store" }),
-          fetch(`${apiUrl}/audit`, { cache: "no-store" }),
+          fetch(`${apiUrl}/audit-logs`, { cache: "no-store" }),
         ]);
 
         if (bRes.ok) {
@@ -649,3 +649,4 @@ export function LedgerWorkbench({
 }
 
 export default LedgerWorkbench;
+

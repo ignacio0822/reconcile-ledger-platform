@@ -38,35 +38,27 @@ export class AuditService {
   async listLogs(entityType?: string, entityId?: string) {
     const pool = this.getPool();
     try {
-      if (entityType && entityId) {
-        const res = await pool.query(
-          `SELECT id, entity_type, entity_id, action, actor, payload, created_at
-           FROM audit_logs
-           WHERE entity_type = $1 AND entity_id = $2::uuid
-           ORDER BY id DESC
-           LIMIT 200`,
-          [entityType, entityId],
-        );
-        return res.rows;
+      const clauses: string[] = [];
+      const params: string[] = [];
+
+      if (entityType && entityType.trim()) {
+        params.push(entityType.trim());
+        clauses.push(`entity_type = $${params.length}`);
       }
 
-      if (entityType) {
-        const res = await pool.query(
-          `SELECT id, entity_type, entity_id, action, actor, payload, created_at
-           FROM audit_logs
-           WHERE entity_type = $1
-           ORDER BY id DESC
-           LIMIT 200`,
-          [entityType],
-        );
-        return res.rows;
+      if (entityId && entityId.trim()) {
+        params.push(entityId.trim());
+        clauses.push(`entity_id = $${params.length}::uuid`);
       }
 
+      const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
       const res = await pool.query(
         `SELECT id, entity_type, entity_id, action, actor, payload, created_at
          FROM audit_logs
+         ${whereSql}
          ORDER BY id DESC
          LIMIT 200`,
+        params,
       );
       return res.rows;
     } finally {
