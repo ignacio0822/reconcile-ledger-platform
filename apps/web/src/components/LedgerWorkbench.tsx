@@ -47,6 +47,18 @@ interface WorkbenchProps {
   initialAudits: AuditItem[];
 }
 
+function formatDate(iso?: string) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString('es-CL', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 function formatMoney(amount: string | number, currency: string) {
   const num = Number(amount);
   if (Number.isNaN(num)) return `${amount} ${currency}`;
@@ -414,7 +426,7 @@ export function LedgerWorkbench({
             <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{batches.length}</p>
           </div>
           <div className="border-r border-[#2D2B27] p-4">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-[#9C9588]">Movim.</p>
+            <p className="text-[10px] uppercase tracking-[0.14em] text-[#9C9588]">Movs.</p>
             <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{entries.length}</p>
           </div>
           <div className="border-r border-[#2D2B27] p-4">
@@ -560,7 +572,9 @@ export function LedgerWorkbench({
                 <span className="font-mono text-xs">
                   <span className="text-[#9C9588]">#{a.id}</span> · {a.action}
                 </span>
-                <span className="font-mono text-[11px] text-[#9C9588]">{a.actor}</span>
+                <span className="font-mono text-[11px] text-[#9C9588]">
+                  {a.actor} · {formatDate(a.created_at)}
+                </span>
               </li>
             ))}
           </ul>
@@ -628,7 +642,9 @@ export function LedgerWorkbench({
                     {relatedAudits.map((a) => (
                       <li key={a.id} className="border border-[#2D2B27] bg-[#1B1A18] p-2.5">
                         <p>#{a.id} · {a.action}</p>
-                        <p className="text-[#9C9588]">{a.actor}</p>
+                        <p className="text-[#9C9588]">
+                          {a.actor} · {formatDate(a.created_at)}
+                        </p>
                       </li>
                     ))}
                   </ul>
@@ -641,3 +657,4 @@ export function LedgerWorkbench({
     </div>
   );
 }
+
