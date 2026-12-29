@@ -1,15 +1,23 @@
-﻿import { Controller, Get, Query } from '@nestjs/common';
+﻿import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { ReconciliationMatchesService } from './reconciliation-matches.service';
 
 @Controller('reconciliation-matches')
 export class ReconciliationMatchesController {
-  constructor(private readonly matchesService: ReconciliationMatchesService) {}
+  constructor(private readonly service: ReconciliationMatchesService) {}
 
   @Get()
-  async findAll(
-    @Query('batch_id') batchId?: string,
-    @Query('match_status') matchStatus?: string,
+  list(
+    @Query('batchId') batchId?: string,
+    @Query('matchStatus') matchStatus?: string,
   ) {
-    return this.matchesService.listMatches(batchId, matchStatus);
+    return this.service.listMatches(batchId, matchStatus);
+  }
+
+  @Patch(':id/resolve')
+  resolve(
+    @Param('id') id: string,
+    @Body() body: { resolution_notes?: string; resolved_by?: string },
+  ) {
+    return this.service.resolveMatch(id, body);
   }
 }
